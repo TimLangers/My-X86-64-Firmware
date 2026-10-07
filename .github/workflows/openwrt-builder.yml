@@ -10,7 +10,7 @@ permissions:
 
 env:
   REPO_URL: https://github.com/openwrt/openwrt
-  REPO_BRANCH: main
+  REPO_BRANCH: openwrt-25.12  # 已切换为 25.12 稳定版分支
   FEEDS_CONF: feeds.conf.default
   CONFIG_FILE: .config
   DIY_P1_SH: diy-part1.sh
@@ -48,7 +48,7 @@ jobs:
       - name: 5. TG 通知 (编译开始)
         if: always()
         run: |
-          MSG="🚀 OpenWrt 编译开始%0A%0A📦 仓库: ${GITHUB_REPOSITORY}%0A🕒 时间: $(date '+%Y-%m-%d %H:%M:%S')"
+          MSG="🚀 OpenWrt 25.12 编译开始%0A%0A📦 仓库: ${GITHUB_REPOSITORY}%0A🕒 时间: $(date '+%Y-%m-%d %H:%M:%S')"
           curl -s -X POST "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
             -d chat_id="${{ secrets.TELEGRAM_CHAT_ID }}" \
             -d text="$MSG"
@@ -107,7 +107,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tag_name: Build_${{ env.FILE_DATE }}
+          tag_name: Build_25.12_${{ env.FILE_DATE }}
           fail_on_unmatched_files: false
           files: |
             openwrt-src/bin/targets/x86/64/*.img.gz
@@ -121,7 +121,7 @@ jobs:
           gh release list --limit 30 --json tagName --jq '.[5:] | .[].tagName' | while read -r tag; do
             if [ -n "$tag" ]; then
               echo "Deleting release and tag: $tag"
-              gh release delete "$tag" -y --cleanup-tag || true
+              gh release delete "$tag" -y --cleanup-tag || type
             fi
           done
 
