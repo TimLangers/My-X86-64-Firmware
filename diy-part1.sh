@@ -7,15 +7,18 @@
 sed -i '/argonconfig/d' feeds.conf.default
 sed -i '/openclash/d' feeds.conf.default
 sed -i '/argon/d' feeds.conf.default
+sed -i '/passwall/d' feeds.conf.default
+
+# 注入 PassWall 软件源（与 workflow 幂等去重）
+grep -q "openwrt-passwall-packages" feeds.conf.default || \
+    sed -i '1i src-git passwall_luci https://github.com/Openwrt-Passwall/openwrt-passwall.git;main\nsrc-git passwall_packages https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git;main' feeds.conf.default
 
 # 1. 建立自定义本地包存放目录
 mkdir -p package/custom
 
-# 2. 🌟 移除 OpenClash 源码克隆逻辑
-# 核心原因：源码编译在 APK 体系下会被忽略。我们已将其转移至 diy-part2.sh
-# 通过动态下载官方原生 .apk 离线包并放入固件预装区，开机自动本地安装。
+# 2. OpenClash 改由 diy-part2.sh 下载原生 .apk 预埋进固件首启安装
 
-# 3. 把可以正常完美编译的 Argon 主题及配置后台拉取下来
+# 3. 拉取 Argon 主题及配置后台
 if [ ! -d "package/custom/luci-theme-argon" ]; then
     git clone --depth 1 https://github.com/jerrykuku/luci-theme-argon.git package/custom/luci-theme-argon
     echo "✅ Argon 主题克隆成功"
